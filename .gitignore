@@ -1,0 +1,13 @@
+# Local captures and browser profiles
+.work/
+.qa-chrome-*/
+coverage/
+node_modules/
+*.log
+
+# Local configuration
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

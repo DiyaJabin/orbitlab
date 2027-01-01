@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Orbit Lab · Robotic Arm Simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="welcome.css">
+  <script defer src="welcome.js"></script>
+  <script defer src="kinematics.js"></script>
+  <script defer src="orbit.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="orbitLogo" viewBox="0 0 48 44">
+        <defs><linearGradient id="badge" x2=".6" y2="1"><stop stop-color="#99ffde"/><stop offset="1" stop-color="#009da0"/></linearGradient></defs>
+        <circle cx="23" cy="22" r="15" fill="url(#badge)"/>
+        <path d="M9 22C-15 46 52 18 43 11Q42 10 38 11" fill="none" stroke="#e6f8ff" stroke-width="3"/>
+        <path d="M38 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="#ffcd66"/>
+        <circle cx="18" cy="18" r="3" fill="#c2ffff"/>
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+      <symbol id="workspace" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3.3"/><circle cx="12" cy="12" r="4"/></symbol>
+      <symbol id="angle" viewBox="0 0 24 24"><path d="M21 19H3L16 4M13 19a10 10 0 0 0-3.5-7.6"/></symbol>
+      <symbol id="ruler" viewBox="0 0 24 24"><path d="m2 16 14-14 6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3"/></symbol>
+      <symbol id="trace" viewBox="0 0 24 24"><path d="M3 19c6 0 3-13 9-13s2 12 9 12" stroke-dasharray="2 3"/><circle cx="20" cy="18" r="2.2"/></symbol>
+      <symbol id="fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="up" viewBox="0 0 24 24"><path d="m4 16 7-10 9 7"/><circle cx="4" cy="16" r="2"/><circle cx="11" cy="6" r="2"/><circle cx="20" cy="13" r="2"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    </defs>
+  </svg>
+  <div id="home"></div>
+  <section id="welcome" aria-labelledby="title">
+    <div class="universe">
+      <svg id="dust" width="100%" height="100%" aria-hidden="true"></svg>
+      <div class="horizon"></div>
+      <div class="homebar">
+        <div class="brand"><svg viewBox="0 0 48 44" aria-hidden="true"><use href="#orbitLogo"/></svg>Orbit<span>Lab</span></div>
+        <button id="instructions" aria-label="Lab guide"><svg><use href="#book"/></svg>Lab guide</button>
+        <a href="#simulator" class="jump">Open lab <svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+      </div>
+      <div class="intro">
+        <div class="story">
+          <h1 id="title"><span>Welcome to the</span>Robotic Arm<br>Simulator</h1>
+          <p>Explore how two rotating joints guide a robot’s tip across a flat surface.</p>
+          <ul>
+            <li><svg><use href="#angle"/></svg>Adjust the joints or drag the glowing tip.</li>
+            <li><svg><use href="#trace"/></svg>Draw an orbit, a heart or a figure eight.</li>
+            <li><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.1 5 1.3 7.1-6.2-3.4-6.2 3.4 1.3-7.1L2 9.4l7-.9z"/></svg>Connect constellations in Star Chase.</li>
+          </ul>
+          <div class="launches">
+            <a class="launch" id="start" href="#simulator">Start exploring <svg viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+            <a id="play" href="#simulator"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Play Star Chase</a>
+          </div>
+        </div>
+        <div class="art"><img src="pilot.svg" alt="A floating robot with two articulated arms reaching for a gold star" width="720" height="700"></div>
+      </div>
+      <a class="scroll-hint" href="#simulator"><svg viewBox="0 0 20 30"><rect x="1" y="1" width="18" height="28" rx="9"/><path d="M10 7v5"/></svg>Scroll to the lab</a>
+    </div>
+  </section>
+  <div id="simulator" tabindex="-1">
+  <header>
+    <a class="brand" href="#home" aria-label="Orbit Lab home" title="Back to welcome page">
+      <svg viewBox="0 0 48 44" aria-hidden="true"><use href="#orbitLogo"/></svg>
+      Orbit<span>Lab</span>
+    </a>
+    <h2 class="model">2-DOF Planar Arm</h2>
+    <nav aria-label="Lab mode">
+      <button id="explore" aria-pressed="true"><svg><use href="#cross"/></svg>Explore</button>
+      <button id="chase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.1 5 1.3 7.1-6.2-3.4-6.2 3.4 1.3-7.1L2 9.4l7-.9z"/></svg>Star Chase</button>
+    </nav>
+    <button id="guide" aria-label="Lab guide"><svg><use href="#book"/></svg><span>Lab guide</span></button>
+    <button id="resetPose" aria-label="Reset simulator"><svg><use href="#reset"/></svg><span>Reset</span></button>
+  </header>
+  <main>
+    <section class="bench" aria-label="Planar arm simulation">
+      <div id="plot">
+        <svg id="sky" width="100%" height="100%" aria-hidden="true"></svg>
+        <svg class="planet" viewBox="0 0 240 186" aria-hidden="true">
+          <defs>
+            <radialGradient id="sphere" cx=".32" cy=".18" r=".85">
+              <stop stop-color="#ffe8a1"/><stop offset=".26" stop-color="#ffb27a"/><stop offset=".58" stop-color="#f07862"/><stop offset=".9" stop-color="#813352"/><stop offset="1" stop-color="#863b52"/>
+            </radialGradient>
+            <linearGradient id="rings"><stop stop-color="#ffbf74"/><stop offset=".45" stop-color="#fff3be"/><stop offset="1" stop-color="#de7e60"/></linearGradient>
+            <clipPath id="disc"><circle r="54"/></clipPath>
+          </defs>
+          <g transform="translate(115,96) rotate(-24)">
+            <g fill="none" stroke="url(#rings)"><ellipse rx="110" ry="17" stroke-width="1"/><ellipse rx="99" ry="14" stroke-width="9"/></g>
+            <circle r="54" fill="url(#sphere)"/>
+            <g clip-path="url(#disc)" fill="none">
+              <path d="M-55 -38Q-25 -16 55 -32M-58 -9Q-36 9 58 -3M-46 28Q-16 40 54 29" stroke="#ffd18c" stroke-opacity=".18" stroke-width="6"/>
+              <path d="M-46 -23Q3 -5 51 -21M-52 19Q2 32 48 21" stroke="#cdfaff" stroke-opacity=".3" stroke-width="2"/>
+              <path d="M-55 4Q-2 40 68 12" stroke="#822b43" stroke-opacity=".52" stroke-width="10"/>
+            </g>
+            <path d="M-99 0a99 14 0 0 0 198 0" stroke="url(#rings)" stroke-width="9" fill="none"/>
+            <path d="M-110 0a110 17 0 0 0 220 0" stroke="#ffc682" fill="none"/>
+          </g>
+          <circle cx="199" cy="137" r="10" fill="url(#sphere)"/><circle cx="43" cy="49" r="5" fill="#86afff"/>
+          <path d="M189 5q1 14 11 15-10 1-11 15-1-14-11-15 10-1 11-15M50 152q1 10 9 11-8 1-9 11-1-10-9-11 8-1 9-11" fill="#ffe093"/>
+        </svg>
+        <svg id="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arm on an x-y grid in metres">
+          <defs>
+            <pattern id="minor" patternUnits="userSpaceOnUse"><path stroke="#174258" stroke-opacity=".55" fill="none"/></pattern>
+            <pattern id="major" patternUnits="userSpaceOnUse"><path stroke="#295b69" stroke-opacity=".64" fill="none"/></pattern>
+            <linearGradient id="ceramic" x2="0" y2="1">
+              <stop stop-color="#fff"/><stop offset=".24" stop-color="#e6f5ff"/><stop offset=".72" stop-color="#acbde0"/><stop offset="1" stop-color="#667cba"/>
+            </linearGradient>
+            <linearGradient id="visor" x2=".2" y2="1"><stop stop-color="#384c80"/><stop offset=".55" stop-color="#0c1231"/><stop offset="1" stop-color="#1c2956"/></linearGradient>
+            <radialGradient id="wash"><stop stop-color="#3efacc" stop-opacity=".02"/><stop offset="1" stop-color="#21a7ad" stop-opacity=".18"/></radialGradient>
+            <linearGradient id="blue" x2="0" y2="1">
+              <stop stop-color="#ffdabb"/><stop offset=".12" stop-color="#ffba7d"/><stop offset=".54" stop-color="#ff8753"/><stop offset=".87" stop-color="#c95038"/><stop offset="1" stop-color="#ff9e63"/>
+            </linearGradient>
+            <linearGradient id="aqua" x2="0" y2="1">
+              <stop stop-color="#dcffff"/><stop offset=".14" stop-color="#5effdc"/><stop offset=".56" stop-color="#0ddcb6"/><stop offset=".89" stop-color="#018478"/><stop offset="1" stop-color="#4affeb"/>
+            </linearGradient>
+            <linearGradient id="steel" x2=".3" y2="1"><stop stop-color="#edf9ff"/><stop offset=".38" stop-color="#829fbe"/><stop offset=".6" stop-color="#405a7b"/><stop offset="1" stop-color="#a2b8d1"/></linearGradient>
+            <radialGradient id="hub" cx=".35" cy=".2" r=".8"><stop stop-color="#3b5677"/><stop offset="1" stop-color="#09152a"/></radialGradient>
+            <radialGradient id="halo"><stop stop-color="#29eafa" stop-opacity=".55"/><stop offset="1" stop-color="#29eafa" stop-opacity="0"/></radialGradient>
+            <marker id="arrow" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0 0 6 3 0 6z" fill="#ffbf65"/></marker>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#minor)"/><rect width="100%" height="100%" fill="url(#major)"/>
+          <g id="area"></g><g id="axes"></g><g id="guides"></g>
+          <polyline id="trail" fill="none" stroke="#70e4fb" stroke-opacity=".72" stroke-width="2"/>
+          <g id="skyLines"></g><g id="arm"></g><g id="labels"></g><g id="stars"></g>
+        </svg>
+        <button id="handle" aria-label="End effector. Drag or use arrow keys to move. Hold Shift for larger steps." title="Drag or use arrow keys to move"></button>
+        <div class="readout">
+          <div class="caption"><svg><use href="#cross"/></svg>End effector <span id="status" role="status">Reachable</span></div>
+          <div class="coords"><span>x</span><output id="x"></output><small>m</small><i></i><span>y</span><output id="y"></output><small>m</small></div>
+          <div class="radius">
+            <div>Radius <output id="radius"></output></div>
+            <div class="gauge" aria-hidden="true"><i></i></div>
+            <div class="bounds"><span id="inner"></span><span id="outer"></span></div>
+          </div>
+        </div>
+        <div id="warning" role="status" hidden></div>
+      </div>
+      <div id="flight" hidden>
+        <div><b id="mission"></b><span id="score"></span></div>
+        <p id="task" role="status"></p>
+        <button id="next" hidden>Next sky</button>
+      </div>
+      <div class="tools">
+        <div class="layers" role="group" aria-label="Drawing layers">
+          <button id="showArea" aria-pressed="true"><svg><use href="#workspace"/></svg>Workspace</button>
+          <button id="showAngles" aria-pressed="true"><svg><use href="#angle"/></svg>Angles</button>
+          <button id="showTrace" aria-pressed="false"><svg><use href="#trace"/></svg>Trace</button>
+        </div>
+        <div id="paths" role="group" aria-label="Auto-draw a path">
+          <span>Draw</span>
+          <button id="orbit" aria-pressed="false" aria-label="Draw orbit" title="Draw orbit"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-28 12 12)"/></svg></button>
+          <button id="heart" aria-pressed="false" aria-label="Draw heart" title="Draw heart"><svg viewBox="0 0 24 24"><path d="M12 21 3.8 13C-2 6.3 6.6 0 12 6.8 17.4 0 26 6.3 20.2 13Z"/></svg></button>
+          <button id="eight" aria-pressed="false" aria-label="Draw figure eight" title="Draw figure eight"><svg viewBox="0 0 24 24"><path d="M12 12C7 4 1.5 6 1.5 12s5.5 8 10.5 0 10.5-6 10.5 0-5.5 8-10.5 0Z"/></svg></button>
+        </div>
+        <div class="zoom">
+          <button id="minusZoom" title="Zoom out" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+          <button id="fitZoom" title="Fit workspace" aria-label="Fit workspace"><svg><use href="#fit"/></svg></button>
+          <button id="plusZoom" title="Zoom in" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <aside aria-label="Arm settings and equations">
+      <section>
+        <h2><svg><use href="#angle"/></svg>Joint angles</h2>
+        <div id="angles"></div>
+      </section>
+      <section>
+        <h2><svg><use href="#ruler"/></svg>Link lengths</h2>
+        <div id="lengths"></div>
+      </section>
+      <section>
+        <h2><svg><use href="#up"/></svg>Elbow configuration</h2>
+        <div class="switch" role="group" aria-label="Inverse kinematics solution">
+          <button id="elbowUp" aria-pressed="true"><svg><use href="#up"/></svg>Elbow up</button>
+          <button id="elbowDown" aria-pressed="false"><svg><use href="#up"/></svg>Elbow down</button>
+        </div>
+      </section>
+      <section class="math">
+        <h2><span>ƒx</span>Forward kinematics</h2>
+        <div class="expression"><b>x</b> = <em>L₁</em> cos θ₁ + <strong>L₂</strong> cos (θ₁ + θ₂)</div>
+        <div id="evalX" class="evaluation"></div>
+        <div class="expression"><b>y</b> = <em>L₁</em> sin θ₁ + <strong>L₂</strong> sin (θ₁ + θ₂)</div>
+        <div id="evalY" class="evaluation"></div>
+      </section>
+    </aside>
+  </main>
+  </div>
+  <dialog aria-labelledby="guideTitle">
+    <form method="dialog"><button aria-label="Close guide"><svg><use href="#close"/></svg></button></form>
+    <h2 id="guideTitle">Planar arm lab guide</h2>
+    <h3>Explore</h3>
+    <p>Try the three Draw buttons to send the tip along an orbit, heart or figure eight. Press the active button again to stop. Shorter links can clip a path. Reset restores the lengths that fit all three.</p>
+    <h3>Star Chase</h3>
+    <p>Move the tip within 0.16 m of each gold star. Connect the Dipper, adjust the links for the paper plane and switch elbow poses to finish the last constellation. Explore returns you to your previous pose.</p>
+    <h3>Forward kinematics</h3>
+    <p>Move the sliders or edit their values. θ₁ turns from the positive x-axis. θ₂ turns from the extension of the first link. Positive angles run counterclockwise. The second link points at θ₁ + θ₂.</p>
+    <h3>Inverse kinematics</h3>
+    <p>Drag the glowing tip or select a point on the grid. With the tip focused, use the arrow keys for 0.05 m steps or hold Shift for 0.25 m. Switch elbows to reach the same point with a different pose.</p>
+    <p>Elbow up places the joint to the left of the directed line from base to tip (θ₂ ≤ 0). Elbow down places it to the right (θ₂ ≥ 0). The two solutions coincide when the links line up, except at the origin with equal lengths, where any shoulder angle works.</p>
+    <h3>Reachable workspace</h3>
+    <p>The radius gauge shows the actual distance from the base between the two reach limits. The shaded ring spans |L₁ − L₂| to L₁ + L₂ from the base. An amber cross marks a point outside that ring. The arm stops at the nearest boundary. Change the lengths to bring the target into reach.</p>
+    <p>Try setting θ₂ to 0° and turning the shoulder with Trace on. Repeat at 180° to compare the two boundaries. Turn Trace off to clear it. Use Fit workspace to return to the full view.</p>
+  </dialog>
+</body>
+</html>
