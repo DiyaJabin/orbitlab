@@ -1,21 +1,18 @@
-# RKDM Lab · 2-DOF Planar Arm
+# OrbitLab · 2-DOF Planar Arm Simulator
 
 How can a robot reach the same point with its elbow in two different places? Drag the glowing tip, switch elbows and watch the joint angles change while the tip stays put.
 
+> **Project status: Active development**
+>
+> OrbitLab is a work in progress. The core simulator is implemented, and further testing, interface refinements and educational features are planned. Feedback, suggestions and bug reports are welcome through GitHub Issues.
+
 [Run locally](#run-locally) · [Try the experiment](#one-target-two-poses) · [Derive the equations](docs/kinematics.md) · [Run the tests](#verification)
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/planar-arm.png">
-  <img src="docs/planar-arm.gif" width="1152" alt="The arm traces a curved path, switches elbow configurations at (3, 2) metres and stops at maximum reach when a target falls outside the shaded workspace.">
-</picture>
-
-*Recorded in the simulator.* [Still image](docs/planar-arm.png)
 
 ## Run locally
 
-Open [`index.html`](index.html) from the downloaded project folder in Chrome or Edge. Keep `lab.css`, `kinematics.js` and `lab.js` beside it. The simulator runs offline without a build step, server or package installation.
+Open [`index.html`](index.html) from the downloaded project folder in Chrome or Edge. Keep the original project folder structure intact. The simulator runs offline without a build step, server or package installation.
 
-On Windows, open PowerShell in the project folder and run
+On Windows, open PowerShell in the project folder and run:
 
 ```powershell
 Start-Process .\index.html
@@ -69,6 +66,6 @@ The [GitHub Actions workflow](.github/workflows/tests.yml) runs these commands o
 | [`index.html`](index.html) · [`lab.css`](lab.css) | Controls, responsive layout and the in-app lab guide |
 | [`docs/kinematics.md`](docs/kinematics.md) | Geometry, derivations, numerical stability and the worked example |
 
-**Model limits.** This RKDM course project models two ideal revolute joints in a plane. Link lengths range from 0.5 to 5.0 m. Both joints can turn through a full revolution. The model omits collisions, forces, actuator limits and motion timing. Trace records sampled positions.
+**Model limits.** OrbitLab models two ideal revolute joints in a plane. Link lengths range from 0.5 to 5.0 m. Both joints can turn through a full revolution. The model omits collisions, forces, actuator limits and motion timing. Trace records sampled positions.
 
 **Development note.** OpenAI Codex assisted with implementation, documentation, test design and browser verification. The diagram is drawn from the calculated joint positions using SVG.
