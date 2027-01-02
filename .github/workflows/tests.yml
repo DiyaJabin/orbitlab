@@ -18,6 +18,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Check browser script syntax
-        run: node --check lab.js
-      - name: Run the kinematics tests
+        run: |
+          node --check lab.js
+          node --check guide.js
+          node --check welcome.js
+          node --check sound.js
+      - name: Run the test suites
         run: node --test

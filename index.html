@@ -4,24 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
-  <title>Orbit Lab · Robotic Arm Simulator</title>
+  <title>OrbitLab · Robotic Arm Simulator</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="guide.css">
   <link rel="stylesheet" href="welcome.css">
+  <script defer src="sound.js"></script>
   <script defer src="welcome.js"></script>
   <script defer src="kinematics.js"></script>
   <script defer src="orbit.js"></script>
   <script defer src="lab.js"></script>
+  <script defer src="guide.js"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
+      <!-- Shared materials and joints for the illustration and the live diagram. -->
+
+      <linearGradient id="titanium" x2="0" y2="1"><stop offset="0.000" stop-color="#121016"/><stop offset="0.100" stop-color="#524c49"/><stop offset="0.200" stop-color="#bab4ae"/><stop offset="0.300" stop-color="#fff1d4"/><stop offset="0.400" stop-color="#907e6e"/><stop offset="0.500" stop-color="#574b46"/><stop offset="0.600" stop-color="#302c2c"/><stop offset="0.700" stop-color="#181719"/><stop offset="0.800" stop-color="#08080b"/><stop offset="0.900" stop-color="#0a090a"/><stop offset="1.000" stop-color="#4b403b"/></linearGradient>
+      <linearGradient id="onyx" x2="0" y2="1"><stop offset="0.000" stop-color="#171619"/><stop offset="0.143" stop-color="#514c49"/><stop offset="0.286" stop-color="#383738"/><stop offset="0.429" stop-color="#212123"/><stop offset="0.571" stop-color="#121215"/><stop offset="0.714" stop-color="#0a0a0b"/><stop offset="0.857" stop-color="#040405"/><stop offset="1.000" stop-color="#3c3634"/></linearGradient>
+      <linearGradient id="brass" x2="0" y2="1"><stop offset="0.000" stop-color="#563427"/><stop offset="0.125" stop-color="#995b36"/><stop offset="0.250" stop-color="#f9ba72"/><stop offset="0.375" stop-color="#ffe3aa"/><stop offset="0.500" stop-color="#ce9057"/><stop offset="0.625" stop-color="#875135"/><stop offset="0.750" stop-color="#321916"/><stop offset="0.875" stop-color="#7d4128"/><stop offset="1.000" stop-color="#faba77"/></linearGradient>
+      <linearGradient id="edge" x2=".64" y2=".85"><stop offset="0.000" stop-color="#ffeac5"/><stop offset="0.200" stop-color="#b58962"/><stop offset="0.400" stop-color="#49342a"/><stop offset="0.600" stop-color="#0a0809"/><stop offset="0.800" stop-color="#1f1817"/><stop offset="1.000" stop-color="#b48360"/></linearGradient>
+      <linearGradient id="face" x2=".64" y2=".85"><stop offset="0.000" stop-color="#29282b"/><stop offset="0.333" stop-color="#151518"/><stop offset="0.667" stop-color="#08080b"/><stop offset="1.000" stop-color="#100e10"/></linearGradient>
+      <linearGradient id="steel" ><stop offset="0.000" stop-color="#121014"/><stop offset="0.111" stop-color="#28272c"/><stop offset="0.222" stop-color="#92857e"/><stop offset="0.333" stop-color="#413d3e"/><stop offset="0.444" stop-color="#1e1e21"/><stop offset="0.556" stop-color="#101013"/><stop offset="0.667" stop-color="#17161a"/><stop offset="0.778" stop-color="#070708"/><stop offset="0.889" stop-color="#5e4f45"/><stop offset="1.000" stop-color="#0a090b"/></linearGradient>
+      <linearGradient id="gold" ><stop offset="0.000" stop-color="#170e09"/><stop offset="0.125" stop-color="#9c5733"/><stop offset="0.250" stop-color="#ffd99b"/><stop offset="0.375" stop-color="#c68247"/><stop offset="0.500" stop-color="#5d301d"/><stop offset="0.625" stop-color="#33180e"/><stop offset="0.750" stop-color="#9d5c39"/><stop offset="0.875" stop-color="#f3bd79"/><stop offset="1.000" stop-color="#3c2016"/></linearGradient>
+      <linearGradient id="disc" x2=".64" y2=".85"><stop offset="0.000" stop-color="#080709"/><stop offset="0.250" stop-color="#373338"/><stop offset="0.500" stop-color="#141317"/><stop offset="0.750" stop-color="#0c0b0d"/><stop offset="1.000" stop-color="#463b34"/></linearGradient>
+      <linearGradient id="rim" x2=".64" y2=".85"><stop offset="0.000" stop-color="#f4dbb7"/><stop offset="0.200" stop-color="#8c7360"/><stop offset="0.400" stop-color="#231e1c"/><stop offset="0.600" stop-color="#090809"/><stop offset="0.800" stop-color="#110e0c"/><stop offset="1.000" stop-color="#7b6151"/></linearGradient>
+      <radialGradient id="sunburst">
+        <stop stop-color="#fff7d0"/><stop offset=".09" stop-color="#ffc559" stop-opacity=".97"/>
+        <stop offset=".27" stop-color="#fa841e" stop-opacity=".47"/><stop offset="1" stop-color="#f95213" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="floor"><stop stop-color="#ffd197" stop-opacity=".75"/><stop offset=".54" stop-color="#bb613c" stop-opacity=".31"/><stop offset="1" stop-color="#ab5027" stop-opacity="0"/></radialGradient>
+      <radialGradient id="shadow"><stop offset=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>
+      <path id="spark" d="M0-34C3-6 5-4 26 0 5 3 3 6 0 34-3 6-5 3-26 0-5-4-3-6 0-34" fill="#ffffdf"/>
+      <g id="bolt"><circle r="3.9" fill="url(#edge)"/><circle r="3" fill="#070607"/><path d="M-2 1 2-1" stroke="#756153"/></g>
+      <g id="hub">
+        <circle cx="8" cy="-4" r="72" fill="url(#titanium)" stroke="url(#edge)" stroke-width="2"/>
+        <circle r="72" fill="url(#disc)" stroke="url(#rim)" stroke-width="2"/>
+        <circle r="68" fill="url(#face)" stroke="#080708" stroke-width="3"/>
+        <circle r="62" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+        <circle r="53" fill="url(#edge)" stroke="#090808" stroke-width="4"/>
+        <circle r="49" fill="url(#face)" stroke="url(#brass)" stroke-width="3"/>
+        <circle r="45" fill="none" stroke="#ffb865" stroke-width="1.8"/>
+        <circle r="41" fill="url(#disc)" stroke="#0a0808" stroke-width="4"/>
+        <circle r="35" fill="url(#face)" stroke="url(#rim)" stroke-width="1.4"/>
+        <circle r="30" fill="none" stroke="#65554b" stroke-width=".6"/>
+        <use href="#bolt" transform="rotate(0) translate(0 -59)"/><use href="#bolt" transform="rotate(36) translate(0 -59)"/><use href="#bolt" transform="rotate(72) translate(0 -59)"/><use href="#bolt" transform="rotate(108) translate(0 -59)"/><use href="#bolt" transform="rotate(144) translate(0 -59)"/><use href="#bolt" transform="rotate(180) translate(0 -59)"/><use href="#bolt" transform="rotate(216) translate(0 -59)"/><use href="#bolt" transform="rotate(252) translate(0 -59)"/><use href="#bolt" transform="rotate(288) translate(0 -59)"/><use href="#bolt" transform="rotate(324) translate(0 -59)"/>
+      </g>
+      <g id="finger">
+        <path d="M-15-5 -42 14 -44 38 -28 55 -26 46 -33 33 -28 21 -4 12Z" fill="url(#steel)" stroke="url(#edge)" stroke-width="2"/>
+        <path d="M-11 2 -34 18 -35 36 -26 46" fill="none" stroke="url(#brass)" stroke-width="3"/>
+        <use href="#bolt" x="-36" y="20"/>
+      </g>
       <symbol id="orbitLogo" viewBox="0 0 48 44">
-        <defs><linearGradient id="badge" x2=".6" y2="1"><stop stop-color="#99ffde"/><stop offset="1" stop-color="#009da0"/></linearGradient></defs>
-        <circle cx="23" cy="22" r="15" fill="url(#badge)"/>
-        <path d="M9 22C-15 46 52 18 43 11Q42 10 38 11" fill="none" stroke="#e6f8ff" stroke-width="3"/>
-        <path d="M38 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="#ffcd66"/>
-        <circle cx="18" cy="18" r="3" fill="#c2ffff"/>
+        <g fill="none" stroke="#efb57f" stroke-width="2">
+          <circle cx="23" cy="22" r="15"/>
+          <ellipse cx="23" cy="22" rx="24" ry="7" transform="rotate(-32 23 22)"/>
+        </g>
+        <path d="M38 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="#ffe6c1"/>
       </symbol>
       <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
       <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></symbol>
@@ -37,46 +77,129 @@
       <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     </defs>
   </svg>
-  <div id="home"></div>
+  <div id="home" tabindex="-1"></div>
+  <a class="skip" href="#simulator">Skip to simulator</a>
   <section id="welcome" aria-labelledby="title">
     <div class="universe">
       <svg id="dust" width="100%" height="100%" aria-hidden="true"></svg>
-      <div class="horizon"></div>
       <div class="homebar">
-        <div class="brand"><svg viewBox="0 0 48 44" aria-hidden="true"><use href="#orbitLogo"/></svg>Orbit<span>Lab</span></div>
-        <button id="instructions" aria-label="Lab guide"><svg><use href="#book"/></svg>Lab guide</button>
-        <a href="#simulator" class="jump">Open lab <svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+        <a class="wordmark" href="#home">
+          <svg viewBox="0 0 48 44" aria-hidden="true"><use href="#orbitLogo"/></svg>OrbitLab
+        </a>
+        <div class="links" role="navigation" aria-label="OrbitLab">
+          <a href="#simulator" data-mode="explore">Simulator</a>
+          <a href="#simulator" data-mode="chase">Star Chase</a>
+          <button id="instructions" aria-label="Lab guide"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>Lab guide</button>
+        </div>
+        <button class="mix" type="button" popovertarget="mixer" aria-label="Audio settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg><span>Audio</span>
+      </button>
       </div>
       <div class="intro">
         <div class="story">
-          <h1 id="title"><span>Welcome to the</span>Robotic Arm<br>Simulator</h1>
-          <p>Explore how two rotating joints guide a robot’s tip across a flat surface.</p>
-          <ul>
-            <li><svg><use href="#angle"/></svg>Adjust the joints or drag the glowing tip.</li>
-            <li><svg><use href="#trace"/></svg>Draw an orbit, a heart or a figure eight.</li>
-            <li><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.1 5 1.3 7.1-6.2-3.4-6.2 3.4 1.3-7.1L2 9.4l7-.9z"/></svg>Connect constellations in Star Chase.</li>
-          </ul>
+          <div class="eyebrow"><i></i> Interactive robotics lab</div>
+          <h1 id="title"><span>Robotic Arm</span><em>Simulator.</em></h1>
+          <p>Move two joints, trace orbits and chase stars. Discover how a robotic arm finds its way through space.</p>
           <div class="launches">
-            <a class="launch" id="start" href="#simulator">Start exploring <svg viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-            <a id="play" href="#simulator"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Play Star Chase</a>
+            <a class="launch" id="start" href="#simulator" data-mode="explore">Launch simulator <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a id="play" href="#simulator" data-mode="chase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12 13 13 12 23 11 13 2 12 11 11 12 1Z"/></svg>Play Star Chase</a>
           </div>
         </div>
-        <div class="art"><img src="pilot.svg" alt="A floating robot with two articulated arms reaching for a gold star" width="720" height="700"></div>
+        <div class="art">
+          <svg class="arm" viewBox="0 0 740 580" role="img" aria-label="A graphite and brass robotic arm holding a luminous star">
+
+          <g class="orbits" fill="none" stroke="#efbd89" stroke-width=".85">
+            <circle cx="371" cy="294" r="249" opacity=".21"/>
+            <circle cx="371" cy="294" r="261" opacity=".44" stroke-dasharray="1 8"/>
+            <ellipse cx="370" cy="299" rx="388" ry="142" transform="rotate(-26 370 299)" opacity=".37"/>
+            <ellipse cx="369" cy="307" rx="364" ry="158" transform="rotate(15 369 307)" opacity=".15"/>
+            <g stroke="none">
+              <use href="#spark" transform="translate(217 98) scale(.34)"/>
+              <use href="#spark" transform="translate(655 103) scale(.23)"/>
+              <use href="#spark" transform="translate(52 403) scale(.18)"/>
+              <circle cx="592" cy="178" r="3" fill="#ffd9a2"/>
+            </g>
+          </g>
+          <g class="plinth">
+            <ellipse cx="483" cy="515" rx="380" ry="56" fill="url(#floor)"/>
+            <ellipse cx="540" cy="517" rx="212" ry="28" fill="url(#shadow)"/>
+            <path d="M392 491Q386 495 386 510C391 544 671 544 677 510Q677 496 670 491Z" fill="url(#steel)" stroke="#080707" stroke-width="3"/>
+            <ellipse cx="531" cy="493" rx="140" ry="24" fill="url(#titanium)" stroke="url(#rim)" stroke-width="2"/>
+            <path d="M414 468V493C420 519 643 519 648 493V468Z" fill="url(#gold)" stroke="#080707" stroke-width="3"/>
+            <path d="M415 476C417 501 642 501 646 476V487C640 514 421 514 415 487Z" fill="url(#steel)"/>
+            <path d="M437 428 414 468Q408 499 531 499T648 468L625 428Z" fill="url(#steel)" stroke="url(#rim)" stroke-width="2"/>
+            <ellipse cx="531" cy="430" rx="95" ry="18" fill="url(#onyx)"/>
+            <path d="M455 440 455 391A76 72 0 0 1 607 391V440Q546 466 455 440Z" fill="url(#steel)" stroke="url(#edge)" stroke-width="3"/>
+          </g>
+          <g class="upper">
+            <g transform="translate(529 392) rotate(-116)">
+              <path d="M17 35C100 126 261 101 310 31" stroke="#080808" fill="none" stroke-width="17"/>
+              <path d="M20 39C102 124 259 99 310 28" stroke="url(#titanium)" fill="none" stroke-width="7"/>
+              <rect x="44" y="-68" width="219" height="17" rx="6" fill="url(#brass)"/>
+              <path d="M0-68 92-66 112-54H233L258-60 300-57V57L232 50H112L90 63 0 65Z" fill="url(#onyx)" stroke="url(#edge)" stroke-width="3"/>
+              <rect x="113" y="-54" width="12" height="105" fill="url(#brass)"/>
+              <rect x="132" y="-54" width="2" height="104" fill="url(#brass)"/>
+              <rect x="221" y="-54" width="6" height="104" fill="url(#brass)"/>
+              <path d="M16-56 74-54 108-36H223L266-50 294-48 294 41 248 40 221 30 87 38 49 54H10Z" fill="url(#disc)" stroke="url(#rim)" stroke-width="2"/>
+              <path d="M40-43 74-42 101-28H237L279-37V30L228 19H88L46 42Z" fill="url(#face)" stroke="#050506" stroke-width="3"/>
+              <path d="M99-22H232" stroke="#d89457" stroke-width="2"/>
+              <path d="M103-15V7M109-15V7M115-15V7M121-15V7M127-15V7" stroke="#020203" stroke-width="4"/>
+              <text x="-214" y="8" transform="rotate(180)" font-size="10" font-family="Arial,sans-serif" letter-spacing="3" fill="#c3b4a1">ORBIT</text>
+              <use href="#bolt" x="86" y="-32"/><use href="#bolt" x="233" y="23"/>
+            </g>
+            <g class="lower">
+              <g transform="translate(397 122) rotate(157.5)">
+                <path d="M0 31C92 89 192 66 221 19" fill="none" stroke="#080809" stroke-width="12"/>
+                <path d="M0 36C92 89 192 69 221 19" fill="none" stroke="#937b68" stroke-width="2"/>
+                <path d="M0-52 85-50 113-36H238V33H114L84 45 0 50Z" fill="url(#onyx)" stroke="url(#edge)" stroke-width="2"/>
+                <rect x="176" y="-36" width="14" height="69" fill="url(#brass)"/>
+                <rect x="194" y="-36" width="5" height="69" fill="url(#brass)"/>
+                <path d="M17-42 82-40 109-28H168L179-2 165 20H93L65 32H13Z" fill="url(#face)" stroke="url(#rim)" stroke-width="2"/>
+                <path d="M72-24 91-13H162" fill="none" stroke="#090809" stroke-width="8"/>
+                <path d="M72-24 91-13H162" fill="none" stroke="#f0aa62" stroke-width="2"/>
+                <use href="#bolt" x="70" y="17"/><use href="#bolt" x="160" y="10"/>
+              </g>
+              <g transform="translate(170 216) rotate(23)">
+                <path d="M-30 4V46L-19 62H19L30 46V4Z" fill="url(#steel)" stroke="url(#edge)" stroke-width="2"/>
+                <rect x="-19" y="60" width="38" height="28" fill="url(#gold)" rx="4"/>
+                <path d="M-19 68H19M-19 74H19" stroke="#23140c" stroke-width="3"/>
+                <g transform="translate(0 87)"><use href="#finger"/><use href="#finger" transform="scale(-1 1)"/></g>
+                <rect x="-22" y="79" width="44" height="18" rx="6" fill="url(#steel)" stroke="url(#edge)"/>
+                <use href="#hub" transform="scale(.52)"/>
+                <g transform="translate(0 131) rotate(-23)">
+                  <circle r="100" fill="url(#sunburst)"/>
+                  <use href="#spark"/>
+                  <use href="#spark" transform="rotate(45) scale(.44)" opacity=".76"/>
+                  <path d="M-88 0H88M0-60V60" stroke="#fff0b3" stroke-width=".7" opacity=".8"/>
+                </g>
+              </g>
+            </g>
+            <use href="#hub" transform="translate(397 122) scale(.94)"/>
+          </g>
+          <use href="#hub" transform="translate(529 392) scale(1.1)"/>
+          <g transform="translate(529 392)" stroke="#ffce91" fill="none" stroke-width="1.6"><circle r="14"/><ellipse rx="23" ry="6.5" transform="rotate(-31)"/></g>
+          </svg>
+        </div>
       </div>
-      <a class="scroll-hint" href="#simulator"><svg viewBox="0 0 20 30"><rect x="1" y="1" width="18" height="28" rx="9"/><path d="M10 7v5"/></svg>Scroll to the lab</a>
+      <a class="scroll-hint" href="#simulator"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1v21m-7-7 7 7 7-7"/></svg>Scroll to explore</a>
+      <div class="topics" aria-hidden="true"><span>Forward kinematics</span><i>✦</i><span>Inverse kinematics</span><i>✦</i><span>Workspace</span><i>✦</i><span>Path tracing</span><i>✦</i><span>Star Chase</span></div>
     </div>
   </section>
   <div id="simulator" tabindex="-1">
+  <div class="instrument">
   <header>
-    <a class="brand" href="#home" aria-label="Orbit Lab home" title="Back to welcome page">
+    <a class="brand" href="#home" aria-label="OrbitLab home" title="Back to welcome page">
       <svg viewBox="0 0 48 44" aria-hidden="true"><use href="#orbitLogo"/></svg>
-      Orbit<span>Lab</span>
+      OrbitLab
     </a>
     <h2 class="model">2-DOF Planar Arm</h2>
     <nav aria-label="Lab mode">
       <button id="explore" aria-pressed="true"><svg><use href="#cross"/></svg>Explore</button>
       <button id="chase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .9-5.1 5 1.3 7.1-6.2-3.4-6.2 3.4 1.3-7.1L2 9.4l7-.9z"/></svg>Star Chase</button>
     </nav>
+    <button class="mix" type="button" popovertarget="mixer" aria-label="Audio settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg><span>Audio</span>
+      </button>
     <button id="guide" aria-label="Lab guide"><svg><use href="#book"/></svg><span>Lab guide</span></button>
     <button id="resetPose" aria-label="Reset simulator"><svg><use href="#reset"/></svg><span>Reset</span></button>
   </header>
@@ -86,49 +209,38 @@
         <svg id="sky" width="100%" height="100%" aria-hidden="true"></svg>
         <svg class="planet" viewBox="0 0 240 186" aria-hidden="true">
           <defs>
-            <radialGradient id="sphere" cx=".32" cy=".18" r=".85">
-              <stop stop-color="#ffe8a1"/><stop offset=".26" stop-color="#ffb27a"/><stop offset=".58" stop-color="#f07862"/><stop offset=".9" stop-color="#813352"/><stop offset="1" stop-color="#863b52"/>
+            <radialGradient id="sphere" cx=".7" cy=".76" r=".81">
+              <stop stop-color="#100d0d"/><stop offset=".63" stop-color="#231814"/>
+              <stop offset=".84" stop-color="#784326"/><stop offset=".96" stop-color="#dea971"/><stop offset="1" stop-color="#ffdfac"/>
             </radialGradient>
-            <linearGradient id="rings"><stop stop-color="#ffbf74"/><stop offset=".45" stop-color="#fff3be"/><stop offset="1" stop-color="#de7e60"/></linearGradient>
-            <clipPath id="disc"><circle r="54"/></clipPath>
+            <linearGradient id="rings"><stop stop-color="#bc7b48"/><stop offset=".3" stop-color="#ffdfaa"/><stop offset="1" stop-color="#ad6d3e"/></linearGradient>
           </defs>
-          <g transform="translate(115,96) rotate(-24)">
-            <g fill="none" stroke="url(#rings)"><ellipse rx="110" ry="17" stroke-width="1"/><ellipse rx="99" ry="14" stroke-width="9"/></g>
-            <circle r="54" fill="url(#sphere)"/>
-            <g clip-path="url(#disc)" fill="none">
-              <path d="M-55 -38Q-25 -16 55 -32M-58 -9Q-36 9 58 -3M-46 28Q-16 40 54 29" stroke="#ffd18c" stroke-opacity=".18" stroke-width="6"/>
-              <path d="M-46 -23Q3 -5 51 -21M-52 19Q2 32 48 21" stroke="#cdfaff" stroke-opacity=".3" stroke-width="2"/>
-              <path d="M-55 4Q-2 40 68 12" stroke="#822b43" stroke-opacity=".52" stroke-width="10"/>
-            </g>
-            <path d="M-99 0a99 14 0 0 0 198 0" stroke="url(#rings)" stroke-width="9" fill="none"/>
-            <path d="M-110 0a110 17 0 0 0 220 0" stroke="#ffc682" fill="none"/>
+          <g transform="translate(115,96) rotate(-24)" fill="none" stroke="url(#rings)">
+            <ellipse rx="110" ry="18"/><ellipse rx="99" ry="14" stroke-width="3"/>
+            <circle r="51" fill="url(#sphere)" stroke-width=".7"/>
+            <path d="M-110 0a110 18 0 0 0 220 0"/>
+            <path d="M-99 0a99 14 0 0 0 198 0" stroke-width="3"/>
+            <path d="M-92 0a92 11 0 0 0 184 0"/>
           </g>
-          <circle cx="199" cy="137" r="10" fill="url(#sphere)"/><circle cx="43" cy="49" r="5" fill="#86afff"/>
-          <path d="M189 5q1 14 11 15-10 1-11 15-1-14-11-15 10-1 11-15M50 152q1 10 9 11-8 1-9 11-1-10-9-11 8-1 9-11" fill="#ffe093"/>
+          <circle cx="199" cy="137" r="8" fill="url(#sphere)"/>
+          <use href="#spark" transform="translate(46 52) scale(.32)"/>
         </svg>
         <svg id="drawing" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arm on an x-y grid in metres">
           <defs>
-            <pattern id="minor" patternUnits="userSpaceOnUse"><path stroke="#174258" stroke-opacity=".55" fill="none"/></pattern>
-            <pattern id="major" patternUnits="userSpaceOnUse"><path stroke="#295b69" stroke-opacity=".64" fill="none"/></pattern>
-            <linearGradient id="ceramic" x2="0" y2="1">
-              <stop stop-color="#fff"/><stop offset=".24" stop-color="#e6f5ff"/><stop offset=".72" stop-color="#acbde0"/><stop offset="1" stop-color="#667cba"/>
+            <pattern id="minor" patternUnits="userSpaceOnUse"><path stroke="#875834" stroke-opacity=".23" fill="none"/></pattern>
+            <pattern id="major" patternUnits="userSpaceOnUse"><path stroke="#ae815c" stroke-opacity=".33" fill="none"/></pattern>
+            <radialGradient id="wash">
+              <stop stop-color="#e68a4d" stop-opacity=".025"/>
+              <stop offset="1" stop-color="#e39554" stop-opacity=".14"/>
+            </radialGradient>
+            <linearGradient id="copper" x2="0" y2="1">
+              <stop stop-color="#412623"/><stop offset=".25" stop-color="#ffb891"/><stop offset=".5" stop-color="#eb916d"/><stop offset=".85" stop-color="#814331"/><stop offset="1" stop-color="#ce7354"/>
             </linearGradient>
-            <linearGradient id="visor" x2=".2" y2="1"><stop stop-color="#384c80"/><stop offset=".55" stop-color="#0c1231"/><stop offset="1" stop-color="#1c2956"/></linearGradient>
-            <radialGradient id="wash"><stop stop-color="#3efacc" stop-opacity=".02"/><stop offset="1" stop-color="#21a7ad" stop-opacity=".18"/></radialGradient>
-            <linearGradient id="blue" x2="0" y2="1">
-              <stop stop-color="#ffdabb"/><stop offset=".12" stop-color="#ffba7d"/><stop offset=".54" stop-color="#ff8753"/><stop offset=".87" stop-color="#c95038"/><stop offset="1" stop-color="#ff9e63"/>
-            </linearGradient>
-            <linearGradient id="aqua" x2="0" y2="1">
-              <stop stop-color="#dcffff"/><stop offset=".14" stop-color="#5effdc"/><stop offset=".56" stop-color="#0ddcb6"/><stop offset=".89" stop-color="#018478"/><stop offset="1" stop-color="#4affeb"/>
-            </linearGradient>
-            <linearGradient id="steel" x2=".3" y2="1"><stop stop-color="#edf9ff"/><stop offset=".38" stop-color="#829fbe"/><stop offset=".6" stop-color="#405a7b"/><stop offset="1" stop-color="#a2b8d1"/></linearGradient>
-            <radialGradient id="hub" cx=".35" cy=".2" r=".8"><stop stop-color="#3b5677"/><stop offset="1" stop-color="#09152a"/></radialGradient>
-            <radialGradient id="halo"><stop stop-color="#29eafa" stop-opacity=".55"/><stop offset="1" stop-color="#29eafa" stop-opacity="0"/></radialGradient>
             <marker id="arrow" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0 0 6 3 0 6z" fill="#ffbf65"/></marker>
           </defs>
           <rect width="100%" height="100%" fill="url(#minor)"/><rect width="100%" height="100%" fill="url(#major)"/>
           <g id="area"></g><g id="axes"></g><g id="guides"></g>
-          <polyline id="trail" fill="none" stroke="#70e4fb" stroke-opacity=".72" stroke-width="2"/>
+          <polyline id="trail" fill="none" stroke="#ffc58a" stroke-opacity=".72" stroke-width="2"/>
           <g id="skyLines"></g><g id="arm"></g><g id="labels"></g><g id="stars"></g>
         </svg>
         <button id="handle" aria-label="End effector. Drag or use arrow keys to move. Hold Shift for larger steps." title="Drag or use arrow keys to move"></button>
@@ -193,21 +305,74 @@
     </aside>
   </main>
   </div>
-  <dialog aria-labelledby="guideTitle">
-    <form method="dialog"><button aria-label="Close guide"><svg><use href="#close"/></svg></button></form>
-    <h2 id="guideTitle">Planar arm lab guide</h2>
-    <h3>Explore</h3>
-    <p>Try the three Draw buttons to send the tip along an orbit, heart or figure eight. Press the active button again to stop. Shorter links can clip a path. Reset restores the lengths that fit all three.</p>
-    <h3>Star Chase</h3>
-    <p>Move the tip within 0.16 m of each gold star. Connect the Dipper, adjust the links for the paper plane and switch elbow poses to finish the last constellation. Explore returns you to your previous pose.</p>
-    <h3>Forward kinematics</h3>
-    <p>Move the sliders or edit their values. θ₁ turns from the positive x-axis. θ₂ turns from the extension of the first link. Positive angles run counterclockwise. The second link points at θ₁ + θ₂.</p>
-    <h3>Inverse kinematics</h3>
-    <p>Drag the glowing tip or select a point on the grid. With the tip focused, use the arrow keys for 0.05 m steps or hold Shift for 0.25 m. Switch elbows to reach the same point with a different pose.</p>
-    <p>Elbow up places the joint to the left of the directed line from base to tip (θ₂ ≤ 0). Elbow down places it to the right (θ₂ ≥ 0). The two solutions coincide when the links line up, except at the origin with equal lengths, where any shoulder angle works.</p>
-    <h3>Reachable workspace</h3>
-    <p>The radius gauge shows the actual distance from the base between the two reach limits. The shaded ring spans |L₁ − L₂| to L₁ + L₂ from the base. An amber cross marks a point outside that ring. The arm stops at the nearest boundary. Change the lengths to bring the target into reach.</p>
-    <p>Try setting θ₂ to 0° and turning the shoulder with Trace on. Repeat at 180° to compare the two boundaries. Turn Trace off to clear it. Use Fit workspace to return to the full view.</p>
+  </div>
+  <dialog id="manual" aria-labelledby="guideTitle">
+    <div class="guide-head">
+      <h2 id="guideTitle">Lab guide</h2>
+      <form method="dialog"><button aria-label="Close guide" autofocus><svg><use href="#close"/></svg></button></form>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Guide chapters">
+      <button role="tab" id="basicsTab" aria-selected="true" aria-controls="basics">Explore</button>
+      <button role="tab" id="gameTab" aria-selected="false" aria-controls="game" tabindex="-1">Star Chase</button>
+      <button role="tab" id="planeTab" aria-selected="false" aria-controls="plane" tabindex="-1">Paper Plane</button>
+    </div>
+    <div class="guide-scroll" tabindex="0" role="region" aria-label="Instructions">
+      <section id="basics" role="tabpanel" aria-labelledby="basicsTab">
+        <h3>One point, two poses</h3>
+        <div class="guide-split">
+          <ol>
+            <li><b>Set the angles.</b> In Explore, press Reset. Enter 0° for Shoulder and 90° for Elbow. The tip reaches (3, 2) m.</li>
+            <li><b>Switch to Elbow up.</b> The joints move, but the tip stays put. These are two solutions for the same target.</li>
+            <li><b>Drag the tip.</b> The arm now solves for both angles. Focus the tip and use arrow keys for 0.05 m steps, or Shift + arrows for 0.25 m.</li>
+          </ol>
+          <figure><img src="docs/guide-arm.png" alt="The two links bend at the elbow to place the tip at x 3 and y 2 metres."><figcaption>θ₁ starts at the positive x-axis. θ₂ turns from the first link, so the second points at θ₁ + θ₂.</figcaption></figure>
+        </div>
+        <p class="tip"><b>Draw a path.</b> Select a shape under Draw. Press it again to stop, or turn Trace off to clear the line. Fit workspace resets the zoom.</p>
+      </section>
+      <section id="game" role="tabpanel" aria-labelledby="gameTab" hidden>
+        <h3>Connect the stars</h3>
+        <div class="guide-split">
+          <ol>
+            <li><b>Little Dipper.</b> Select Star Chase. Drag the tip or tap the gold star. Get within 0.16 m to collect it. Open the waveform menu and enable Star sound for a soft chime.</li>
+            <li><b>Paper Plane.</b> Select Next sky after seven stars. The first star sits too close to the base. Change the link lengths to reach it.</li>
+            <li><b>Starlight.</b> Follow the elbow hints. Even at the right point, you need the requested elbow pose.</li>
+          </ol>
+          <figure><img src="docs/guide-chase.png" alt="The first gold target and the remaining points of the Little Dipper appear on the simulator grid."><figcaption>Gold marks the next star. The counter advances once for each successful collection.</figcaption></figure>
+        </div>
+        <p class="tip"><b>Reset</b> restarts the current sky. <b>Explore</b> restores the pose you left. See Paper Plane for a guided example.</p>
+      </section>
+      <section id="plane" role="tabpanel" aria-labelledby="planeTab" hidden>
+        <h3>Can a star be too close?</h3>
+        <p>The first star is at <b>(0.5, 0) m</b>, just half a metre from the base. The arm can reach distances from <b>|L₁ − L₂|</b> to <b>L₁ + L₂</b>.</p>
+        <div class="comparison">
+          <figure>
+            <h4>1. Start with 3 m and 2 m</h4>
+            <img src="docs/guide-short.png" alt="Paper Plane before collection. The folded arm stops at x 1 m. The gold star at x 0.5 m is closer to the base.">
+            <div class="ruler short" aria-hidden="true"><span>★</span><i></i></div>
+            <figcaption><b>1 to 5 m · Unreachable</b>Even folded back, the tip is 3 − 2 = 1 m from the base. The star lies inside the hole.</figcaption>
+          </figure>
+          <figure>
+            <h4>2. Enter 3 m for Link 2</h4>
+            <img src="docs/guide-equal.png" alt="Paper Plane after collection. The tip reaches x 0.5 m, the first star is filled and the next target activates.">
+            <div class="ruler equal" aria-hidden="true"><span>★</span><i></i></div>
+            <figcaption><b>0 to 6 m · Collected</b>Equal links fold all the way to the base. The hole closes and the tip can reach 0.5 m. The score goes from 0 to 1.</figcaption>
+          </figure>
+        </div>
+        <p class="tip">Try it with the first star already selected. Enter <b>3</b> in the Link 2 number field and press Enter. This restarts Paper Plane.</p>
+      </section>
+    </div>
+    <div class="guide-foot">
+      <button id="previousGuide">Back</button>
+      <button id="forwardGuide">Next · Star Chase</button>
+    </div>
   </dialog>
+  <audio id="music" src="still-orbit.wav" preload="none" loop></audio>
+  <div id="mixer" popover role="group" aria-label="Audio settings">
+    <div><button type="button" id="musicSwitch" aria-pressed="false">Background music</button></div>
+    <label for="volume">Music volume <output id="volumeText" for="volume">15%</output></label>
+    <input type="range" id="volume" min="0" max="100" value="15" name="volume">
+    <button type="button" class="sound" aria-pressed="false">Star sound</button>
+    <span role="status" id="audioStatus"></span>
+  </div>
 </body>
 </html>

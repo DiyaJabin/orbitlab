@@ -116,7 +116,7 @@ const line = (p,q,color,width=1,dash="") =>
 const circle = (p,r,fill,stroke="none",sw=1) =>
   `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
 const textAt = ([x,y],str,color,size=13,anchor="middle") =>
-  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="central" paint-order="stroke" stroke="#0b1c32" stroke-width="3" stroke-linejoin="round">${str}</text>`;
+  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="central" paint-order="stroke" stroke="#160f0d" stroke-width="3" stroke-linejoin="round">${str}</text>`;
 
 function axes({w,h,ox,oy,k,small}, occupied) {
   const clear = (x,y) => !occupied.some(([bx,by,bw,bh]) =>
@@ -134,11 +134,11 @@ function axes({w,h,ox,oy,k,small}, occupied) {
     grid.firstElementChild.setAttribute("d", `M0 ${size}V0H${size}`);
   }
   const top = ox < 270 ? 85 : 9;
-  const c = "#6684a5", d = "#8ba6c5";
+  const c = "#a38668", d = "#baa991";
   const sz = small ? 10 : 12;
   let result = line([0,oy],[w-16,oy],c) + line([ox,top+3],[ox,h],c);
   result += `<path fill="${c}" d="M${w-10} ${oy}l-9 -4v8zM${ox} ${top}l-4 9h8z"/>`;
-  result += textAt([w-15,oy-18],"x","#c9def6",16) + textAt([ox+17,top+7],"y","#c9def6",16);
+  result += textAt([w-15,oy-18],"x","#f2dcc1",16) + textAt([ox+17,top+7],"y","#f2dcc1",16);
   for (let i = -Math.ceil(ox/(k*step)); i < (w-32-ox)/(k*step); i++) {
     const x = ox + i*k*step;
     if (!i || x < 14) continue;
@@ -154,43 +154,35 @@ function axes({w,h,ox,oy,k,small}, occupied) {
   $("axes").innerHTML = result;
 }
 
-function joint(p, radius, color) {
-  const o = [0,0];
-  let parts = circle(o,25,"#071225","#456381",1.2) + circle(o,22,"url(#steel)") +
-    circle(o,19,"url(#hub)","#102035",1.5) + circle(o,12,"#0c1a2c",color,2) +
-    circle(o,7.5,"url(#steel)","#030f20",1.5) + circle(o,4,"#263c58");
-  for (let i=45;i<360;i+=90) parts += circle(pt(o,i,16),1.45,"#071221","#91acc9",.55);
-  return `<g transform="translate(${p}) scale(${radius/25})">${parts}</g>`;
-}
-
-function pilot(o,t,tip) {
-  const dx = clamp((tip[0]-o[0])/57,-3,3);
-  const dy = clamp((tip[1]-o[1])/65,-2.5,2.5);
-  const glow = limit ? "#ffb756" : "#5cffef";
-  return `<g transform="translate(${o}) scale(${t})">
-    <circle r="32" stroke="#5386ff" stroke-width="2" fill="#0f1944"/>
-    <path d="M-29 18h58l7 10H-36Z" fill="url(#steel)" stroke="#0b1531" stroke-width="2"/>
-    <rect x="-33" y="-10" width="66" height="22" rx="8" fill="url(#blue)" stroke="#11153b" stroke-width="2"/>
-    <rect x="-27" y="-24" width="54" height="48" rx="20" fill="url(#ceramic)" stroke="#192f60" stroke-width="2"/>
-    <rect x="-23" y="-18" width="46" height="35" rx="15" fill="url(#visor)" stroke="#6a80b4" stroke-width="1.5"/>
-    <path d="M-14-13q7-4 24-1" stroke="#cde3ff" stroke-opacity=".48" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <g transform="translate(${dx} ${dy})" fill="${glow}">
-      <rect x="-11" y="-6" width="6" height="13" rx="3"/><rect x="5" y="-6" width="6" height="13" rx="3"/>
-    </g>
-    <path d="M-4 20h8" stroke="#6676a4" stroke-width="2" stroke-linecap="round"/>
+// Use the same machined hubs and edge finishes as the landing artwork.
+// The group origins stay exactly on the projected joint centres.
+function joint(p, radius, base = false) {
+  const badge = base ? '<use href="#orbitLogo" x="-31" y="-28" width="62" height="56"/>' : "";
+  return `<g transform="translate(${p}) scale(${radius/72})">
+    <use href="#hub"/>${badge}
   </g>`;
 }
 
-function link(p,angle,length,t,color) {
-  const slot = length-52*t;
-  const rail = color==="blue" ? "#729cff" : "#5ffff2";
-  return `<g transform="translate(${p}) rotate(${-angle})">
-    <path d="M0 ${-16*t}L${length} ${-12*t}v${24*t}L0 ${16*t}Z" fill="url(#ceramic)" stroke="#091931" stroke-width="2"/>
-    ${slot>5 ? `<rect x="${28*t}" y="${-5*t}" width="${slot}" height="${10*t}" rx="${5*t}" fill="url(#${color})" stroke="#253965" stroke-width="1.5"/>
-    ${line([32*t,0],[length-28*t,0],rail,2*t)}` : ""}
-    ${slot>18*t ? line([28*t,-10*t],[length-23*t,-8*t],"#f7fbff",1.5*t) : ""}
-    ${slot>28*t ? [0,1,2].map(i=>line([(31+i*5)*t,8*t],[(33+i*5)*t,12*t],"#223467",2*t)).join("") : ""}
-    </g>`;
+function link(p, angle, length, t, finish) {
+  const end = length / t;
+  const rail = end - 46;
+  return `<g transform="translate(${p}) rotate(${-angle}) scale(${t})">
+    <path d="M0-17 L${end}-13 V13 L0 17Z" fill="url(#onyx)" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M0-11 L${end}-8 V8 L0 11Z" fill="url(#face)" stroke="url(#rim)" stroke-width="1.2"/>
+    ${rail > 6 ? `<rect x="26" y="-4" width="${rail}" height="8" rx="4" fill="url(#${finish})" stroke="#0c0908"/>
+      <path d="M29 -1.5h${rail-6}" stroke="#ffdfbc" stroke-width="1.2"/>` : ""}
+    ${rail > 35 ? `<path d="M32 6l-3 7m8-7-3 7m8-7-3 7" stroke="#ad825d" stroke-width="1.5"/>
+      <rect x="${end-33}" y="-13" width="6" height="26" fill="url(#${finish})"/>` : ""}
+  </g>`;
+}
+
+function tipMarker(e,t) {
+  return `<g transform="translate(${e}) scale(${t})">
+    <circle r="21" fill="#ffc07519" stroke="#ffc687aa"/>
+    <circle r="14" fill="#17100c" stroke="url(#brass)" stroke-width="3"/>
+    <circle r="40" fill="url(#sunburst)"/>
+    <use href="#spark" transform="scale(.44)"/>
+  </g>`;
 }
 
 function arc(p, start, span, radius) {
@@ -211,6 +203,12 @@ function annotations(o,j,e,t,k) {
     for (let d=0;d<length;d+=9) boxes.push([...pt(start,angle,d),20*t,20*t]);
   }
   if (w>=700 && h>560) boxes.push([118,130,236,84]);
+  if (level >= 0) {
+    Orbit.levels[level].points.forEach(([x,y],i) => {
+      const size = i === collected ? 36 : 11;
+      boxes.push([o[0] + x*k, o[1] - y*k, size, size]);
+    });
+  }
   if (limit) boxes.push([view.ox+target.x*k,view.oy-target.y*k,20,20]);
   if (pressed("showAngles")) {
     for(const [p,start,span,radius] of [[o,0,a,Math.min(56*t,k*l1*.65)],[j,a,b,Math.min(48*t,k*l2*.62)]]) {
@@ -226,7 +224,7 @@ function annotations(o,j,e,t,k) {
     if (!pos) return;
     if (str.startsWith("L")) {
       const pad = small ? 3 : 6;
-      html += `<rect x="${pos[0]-width/2-pad}" y="${pos[1]-size/2-4}" width="${width+2*pad}" height="${size+8}" rx="5" fill="#07182e" fill-opacity=".94" stroke="${color}" stroke-opacity=".44"/>`;
+      html += `<rect x="${pos[0]-width/2-pad}" y="${pos[1]-size/2-4}" width="${width+2*pad}" height="${size+8}" rx="5" fill="#1c1511" fill-opacity=".94" stroke="${color}" stroke-opacity=".44"/>`;
       boxes.push([...pos,width+2*pad,size+8]);
     } else boxes.push([...pos,width,size]);
     html += textAt(pos,str,color,size);
@@ -241,11 +239,11 @@ function annotations(o,j,e,t,k) {
     }));
     label(candidates, name+" "+fix(length,1)+" m", color, font*5.2);
   }
-  dimension(o,a,l1,"L₁","#95c6ff",b<=0?1:-1);
-  dimension(j,a+b,l2,"L₂","#62efff",b<=0?-1:1);
+  dimension(o,a,l1,"L₁","#ffda97",b<=0?1:-1);
+  dimension(j,a+b,l2,"L₂","#ffad8d",b<=0?-1:1);
   const around = (p,angles,r) => angles.map(deg=>pt(p,deg,r));
-  label(around(o,[-135,-45,135,45,-158,155,110,-70,15],32*t+19),"J₁","#d2e3fa",22);
-  label(around(j,[138,45,-134,-45,165,95,-90,15,-65],22*t+20),"J₂","#d2e3fa",22);
+  label(around(o,[-135,-45,135,45,-158,155,110,-70,15],32*t+19),"J₁","#fff1db",22);
+  label(around(j,[138,45,-134,-45,165,95,-90,15,-65],22*t+20),"J₂","#fff1db",22);
   if (pressed("showAngles")) {
     const r = Math.min(56*t, k*l1*.65);
     const s = Math.min(48*t,k*l2*.62);
@@ -263,12 +261,28 @@ function annotations(o,j,e,t,k) {
     const p = [e[0]+dx*60,e[1]-32];
     if (p[1]>14 && (p[0]>265 || p[1]>90) && Math.hypot(e[0]-j[0],e[1]-j[1])>56) {
       const prev = html;
-      label([p],"Drag tip","#93efff",58,13,true);
-      if (html !== prev) html += line([e[0]+dx*13,e[1]-13],[e[0]+dx*27,e[1]-27],"#6ddbea");
+      label([p],"Drag tip","#ffe5be",58,13,true);
+      if (html !== prev) html += line([e[0]+dx*13,e[1]-13],[e[0]+dx*27,e[1]-27],"#f3b56e");
     }
   }
   $("labels").innerHTML = html;
   return boxes;
+}
+
+// Fixed angular divisions scale with the outer radius, never with the pose.
+function workspace(ox, oy, outer, inner, small) {
+  const ring = r => `M${ox-r} ${oy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+  const ticks = [];
+  for (let deg = 0; deg < 360; deg += small ? 10 : 5) {
+    if (deg % 90 === 0) continue;
+    const length = deg % 30 === 0 ? 7 : 3;
+    const start = pt([ox,oy],deg,outer+3);
+    const end = pt([ox,oy],deg,outer+3+length);
+    ticks.push(`M${start}L${end}`);
+  }
+  return `<path fill="url(#wash)" fill-rule="evenodd" stroke="#d4a271" stroke-width="1.1"
+    d="${ring(outer)}${inner ? ring(inner) : ""}"/>
+    <path d="${ticks.join("")}" stroke="#e6b989" stroke-opacity=".62"/>`;
 }
 
 function draw() {
@@ -277,18 +291,17 @@ function draw() {
   const small = w < 620;
   sky(w,h);
   const {inner, outer} = reach(pose);
-  const k = Math.min(w*.445,(h-(small ? 155 : 102))/2)/Math.max(outer, level>=0 ? 5 : Math.min(5,outer*1.6))*zoom;
-  const ox = Math.round(w*.48), oy = Math.round(h*.5+(small ? 10 : 0));
+  // Reserve space for the axes and the bottom toolbar at the fitted zoom.
+  const k = Math.min(w*.445,(h-(small ? 160 : 144))/2)/Math.max(outer, level>=0 ? 5 : Math.min(5,outer*1.6))*zoom;
+  const ox = Math.round(w*.48), oy = Math.round(h*.5+(small ? 9 : -16));
   view = { w,h,small,ox,oy,k };
   const {a,b,l1,l2} = pose;
   const p = forward(pose);
   const project = ({x,y}) => [ox+x*k,oy-y*k];
   const o = [ox,oy], j = project({x:p.jx,y:p.jy}), e = project(p);
   const t = clamp(Math.min(w/665,h/600,l1*k/60,l2*k/50),.46,1.25);
-  const ring = r => `M${ox-r} ${oy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
-  $("area").innerHTML = pressed("showArea") ?
-    `<path fill="url(#wash)" fill-rule="evenodd" stroke="#478cef" stroke-opacity=".94" stroke-dasharray="6 5" stroke-width="1.5" d="${ring(k*outer)}${inner ? ring(k*inner) : ""}"/>` : "";
-  const dash = "#4bcddfad";
+  $("area").innerHTML = pressed("showArea") ? workspace(ox,oy,k*outer,k*inner,small) : "";
+  const dash = "#ffd398a6";
   let guides = line([ox,e[1]],e,dash,1.3,"5 5")+line([e[0],oy],e,dash,1.3,"5 5");
   if (pressed("showAngles")) guides += line(j,pt(j,a,73*t),"#ffcb80aa",1.2,"5 4");
   let targetMark = "";
@@ -299,10 +312,8 @@ function draw() {
   }
   $("guides").innerHTML = guides;
   $("trail").setAttribute("points",trace.map(project).join(" "));
-  $("arm").innerHTML = link(o,a,k*l1,t,"blue")+link(j,a+b,k*l2,t*.88,"aqua")+
-    pilot(o,t,e)+joint(j,21*t,"#5bdff4")+
-    circle(e,42*t,"url(#halo)")+circle(e,21*t,"#19d5f322","#70f7ff88")+
-    circle(e,14*t,"#082338","#63ebf8",2.5*t)+circle(e,7*t,"#e8ffff","#25ddf3",2*t);
+  $("arm").innerHTML = link(o,a,k*l1,t,"brass") + link(j,a+b,k*l2,t*.88,"copper") +
+    joint(o,32*t,true) + joint(j,22*t) + tipMarker(e,t);
   constellation(project,small);
   const occupied = annotations(o,j,e,t,k);
   axes(view,occupied);
@@ -371,7 +382,7 @@ for (const id of ["showArea","showTrace","showAngles"]) {
 $("plusZoom").onclick = () => { zoom = Math.min(3,zoom*1.22); draw(); };
 $("minusZoom").onclick = () => { zoom = Math.max(.6,zoom/1.22); draw(); };
 $("fitZoom").onclick = () => { zoom = 1; draw(); };
-$("guide").onclick = () => document.querySelector("dialog").showModal();
+
 $("resetPose").onclick = () => {
   stopDrawing();
   if (level >= 0) { setMode(level); return; }
@@ -465,7 +476,7 @@ function spark(point) {
     node.setAttribute("cx",start[0]);
     node.setAttribute("cy",start[1]);
     node.setAttribute("r",deg%60 ? 2.5 : 4);
-    node.setAttribute("fill",deg%60 ? "#8efff1" : "#ffdd78");
+    node.setAttribute("fill",deg%60 ? "#ffbe8d" : "#ffdd78");
     node.style.pointerEvents = "none";
     $("drawing").append(node);
     const [x,y] = pt([0,0],deg,deg%60 ? 34 : 54);
@@ -475,14 +486,18 @@ function spark(point) {
   }
 }
 
+const starSound = createStarSound(window.AudioContext || window.webkitAudioContext);
+
 function progress(tip) {
   if (level < 0) return;
   const total = Orbit.levels[level].points.length;
   let star = Orbit.goal(level,collected);
   const check = () => Orbit.check(star,tip,branch,reach(pose));
   if (star && !limit && check()==="hit") {
+    collected++;
+    starSound.collect();
     spark(star);
-    star = Orbit.goal(level,++collected);
+    star = Orbit.goal(level,collected);
   }
   $("score").textContent = collected+" / "+total;
   $("next").hidden = !!star;
@@ -494,7 +509,7 @@ function progress(tip) {
     up:"Switch to elbow up.",
     aim:"Reach the gold star."
   };
-  const task = star ? hint[check()]+" ("+star.x+", "+star.y+") m" :
+  const task = star ? hint[check()]+" ("+star.x+",\u00a0"+star.y+")\u00a0m" :
     level===Orbit.levels.length-1 ? "All three skies complete!" : "Constellation complete!";
   if ($("task").textContent !== task) $("task").textContent = task;
 }
@@ -506,7 +521,7 @@ function constellation(project, small) {
     const coords = points.map(([x,y]) => project({x,y}));
     const size = small ? .8 : 1;
     for (const [i,p] of coords.entries()) {
-      if (i) lines += line(coords[i-1],p,i<collected?"#ffd583":"#bba8ff75",
+      if (i) lines += line(coords[i-1],p,i<collected?"#ffd583":"#ffd9b083",
                            i<collected?2.2:1.3,i<collected?"":"4 6");
       if (i===collected) {
         stars += `<g transform="translate(${p}) scale(${size})">
@@ -516,7 +531,7 @@ function constellation(project, small) {
       } else if (i<collected) {
         stars += circle(p,5*size,"#fff0a9","#ffb640",2);
       } else {
-        stars += circle(p,4*size,"#333462","#afafe2",1.4);
+        stars += circle(p,4*size,"#3c2c24","#e1c6ab",1.4);
       }
     }
     if (collected===coords.length) lines += line(coords.at(-1),coords[closeTo],"#ffd583",2.2);
@@ -536,8 +551,8 @@ function sky(w,h) {
     const border = Math.hypot(x-w*.48,y-h*.5)>Math.min(w,h)*.44;
     if (border && i%11===0) {
       const r=3+random()*4;
-      field += `<path transform="translate(${x} ${y}) scale(${r})" d="M0-1Q0 0 .8 0Q0 0 0 1Q0 0-.8 0Q0 0 0-1" fill="#b5d9ff"/>`;
-    } else field += circle([x,y],.45+random()*(border?1.05:.55),border?"#d1e2ffa1":"#8cc3ff4d");
+      field += `<path transform="translate(${x} ${y}) scale(${r})" d="M0-1Q0 0 .8 0Q0 0 0 1Q0 0-.8 0Q0 0 0-1" fill="#ffebc3"/>`;
+    } else field += circle([x,y],.45+random()*(border?1.05:.55),border?"#ffe7c4a1":"#ffcc994d");
   }
   $("sky").innerHTML = field;
 }
